@@ -6,7 +6,7 @@ title: Software Design and Engineering | Michael Miller
 
 # Software Design and Engineering: Android Inventory App
 
-| | |
+| Item | Details |
 |---|---|
 | **Original course** | CS 360: Mobile Architecture and Programming |
 | **Technologies** | Java, Android, SQLite, JUnit |

@@ -6,7 +6,7 @@ title: Algorithms and Data Structures | Michael Miller
 
 # Algorithms and Data Structures: ABCU Advising Assistance Program
 
-| | |
+| Item | Details |
 |---|---|
 | **Original course** | CS 300: Data Structures and Algorithms: Analysis and Design |
 | **Technologies** | C++ |

@@ -6,7 +6,7 @@ title: Databases | Michael Miller
 
 # Databases: Grazioso Salvare Animal Shelter Dashboard
 
-| | |
+| Item | Details |
 |---|---|
 | **Original course** | CS 340: Client/Server Development |
 | **Technologies** | Python, MongoDB, Dash, pytest |
