@@ -1,0 +1,44 @@
+---
+title: Software Design and Engineering | Michael Miller
+---
+
+[Home](./) | [Code Review](code-review.html) | [Software Design and Engineering](software-design.html) | [Algorithms and Data Structures](algorithms.html) | [Databases](databases.html)
+
+# Software Design and Engineering: Android Inventory App
+
+| | |
+|---|---|
+| **Original course** | CS 360: Mobile Architecture and Programming |
+| **Technologies** | Java, Android, SQLite, JUnit |
+| **Original code (before enhancement)** | [View original code](https://github.com/michaelmiller5/CS360-Portfolio/tree/main/Original/InventoryAppMiller) |
+| **Enhanced code** | [View enhanced code](https://github.com/michaelmiller5/CS360-Portfolio/tree/main/Enhanced/InventoryAppMiller) |
+| **Repository** | [CS360-Portfolio](https://github.com/michaelmiller5/CS360-Portfolio) |
+| **Narrative (Word)** | [Download](docs/CS499_Narrative_SoftwareDesign_Miller.docx) |
+
+## Describe the Artifact
+
+The artifact I enhanced is the Inventory App I built in October 2026 for CS 360: Mobile Architecture and Programming. It is an Android application written in Java in Android Studio. A user creates an account or logs in, then manages a list of inventory items: adding new items, raising or lowering quantities, and deleting items. Everything is stored in a local SQLite database, and when an item's quantity reaches zero the app can send a low-stock SMS alert. In the original version, each screen created its own database helper and read or wrote data directly, the adapter that draws each row also saved changes to the database, and user passwords were stored and compared as plain text.
+
+## Justify Its Inclusion
+
+I selected this artifact because it is a complete, multi-screen application where design decisions have a visible effect on quality, maintainability, and security, which makes it a strong example for the software design and engineering category. The code review I completed in Milestone One identified concrete problems, and this enhancement addresses each of them. The components that best showcase my skills are the new architecture, the authentication redesign, and the input validation layer.
+
+First, I restructured the app into separate layers with clear responsibilities. The screens (Activities) now only display data and pass user actions along. Three ViewModels (LoginViewModel, InventoryViewModel, and AddItemViewModel) hold each screen's logic and publish results through LiveData, so data survives screen rotation and the screens simply react to changes. Two repositories (UserRepository and InventoryRepository) are now the only classes that touch the database, and DatabaseHelper is a single shared instance instead of one per screen. The code is organized into data, security, ui, and util packages. The adapter was rebuilt as a ListAdapter with DiffUtil, so it no longer writes to the database or gets recreated every time the screen reloads, and only rows that actually changed are redrawn. All database and hashing work now runs on a background thread through a shared executor, so the interface never freezes.
+
+Second, I replaced plain text passwords with salted hashing. A new PasswordHasher class uses PBKDF2 with HMAC SHA-256 at 120,000 iterations, a random 16-byte salt for every account, and a constant-time comparison when verifying a login, so the check does not leak timing information. I raised the database version from 1 to 2 and wrote a non-destructive migration: instead of dropping every table, which the original onUpgrade method did, it reads each existing account, hashes the stored password with a new salt, and moves it into a new table, so existing users keep their login and no plain text password remains on the device. Usernames are now unique without regard to letter case, and passwords are no longer trimmed, so spaces a user types stay part of the password.
+
+Third, I added an InputValidator class that checks every input before it reaches the data layer. The original Add Item screen called Integer.parseInt directly on the quantity field, so a number too large for an int crashed the app. The validator now rejects empty or overly long names, non-numeric values, overflow, and quantities outside 0 to 100,000 with a clear message, and new accounts must use a valid username and a password of at least eight characters. Supporting improvements include checking the result of every database write before telling the user it succeeded, closing every database cursor with try-with-resources, a confirmation dialog before deleting an item, moving all user-facing text into strings.xml, and replacing the hardcoded SMS number with a user-set alert number that is validated and stored in SharedPreferences. Finally, I replaced the default example tests with 18 JUnit tests that cover the password hashing and every validation rule, including the exact inputs that used to crash the app.
+
+## Reflect on the Process
+
+Enhancing this artifact taught me that most of the problems in my original app came from responsibilities being mixed together rather than from any single bug. Once each class had one job, the security and validation fixes became much simpler, because there was one place to put each rule. The biggest challenge was the database migration. I had to change how every existing account stored its password without losing anyone's login, and I learned that SQLiteOpenHelper runs onUpgrade inside a transaction, which meant the migration either completes fully or not at all. Another challenge was a direct consequence of doing security correctly: a password hash with 120,000 iterations is intentionally slow, and running it on the main thread would freeze the login screen. That pushed me to move all database and hashing work to a background thread and to deliver results through LiveData, which is the main reason the ViewModel layer became necessary instead of optional. I also had to make the InventoryItem class immutable, because the original code changed item quantities in place, and the new list adapter could not detect a change when the old and new versions were the same object. Finally, I had to make sure accounts created before the new password rules existed could still log in, so the length rules apply only when creating an account. Overall, this enhancement improved how I think about design: I now plan where each responsibility belongs before writing code, and I treat security and input handling as part of the design rather than something added at the end.
+
+## Incorporating Feedback
+
+My instructor's feedback on this enhancement was that the program met the requirements, that the design was easy to read and follow, and that my narrative clearly explained my decisions so others could understand my thought process. No changes to the code were requested, so for the final ePortfolio I focused on presentation: I published the original and enhanced versions side by side in the artifact repository so a reviewer can compare them directly, documented how to build and test the app, and kept this narrative focused on the reasoning behind each change, since that is what the feedback identified as most useful to other developers.
+
+## Course Outcomes
+
+This enhancement meets the outcomes I planned for it in Module One. For outcome 4, I used well-founded, industry-standard tools and techniques, including Android Architecture Components (ViewModel and LiveData), the Repository pattern, ListAdapter with DiffUtil, background execution, and JUnit unit testing, to produce an app that is easier to maintain, test, and extend. For outcome 5, I applied a security mindset by removing plain text password storage, using a slow salted hash with constant-time verification, validating all user input, and replacing a hardcoded value with a validated setting. The enhancement also supports outcome 1, since the separated layers and documented code make it much easier for another developer to understand and work on a single part of the app without breaking the rest. I have no changes to my outcome coverage plan: outcome 3 will be covered by the algorithms enhancement to the CS 300 course planner, and outcomes 4 and 5 will be reinforced again by the database enhancement to the CS 340 dashboard.
+
+With this enhancement I fully met outcome 4 (well-founded techniques, skills, and tools) and outcome 5 (security mindset), which I planned for this artifact, and it also supports outcome 1, since the separated layers, comments, and documentation make the code easier for a team to review and extend. Outcome 2 is supported through this narrative and the code review. I do not feel any of my planned outcomes for this artifact went unmet. Outcome 3 (algorithmic principles and trade-offs) was not a goal for this artifact; it is covered by the algorithms and data structures enhancement.
