@@ -2,7 +2,7 @@
 title: Algorithms and Data Structures | Michael Miller
 ---
 
-[Home](./) | [Code Review](code-review.html) | [Software Design and Engineering](software-design.html) | [Algorithms and Data Structures](algorithms.html) | [Databases](databases.html)
+<p style="text-align:center;font-weight:600;"><a href="./">Home</a> &nbsp;|&nbsp; <a href="code-review.html">Code Review</a> &nbsp;|&nbsp; <a href="software-design.html">Software Design and Engineering</a> &nbsp;|&nbsp; <a href="algorithms.html">Algorithms and Data Structures</a> &nbsp;|&nbsp; <a href="databases.html">Databases</a></p>
 
 # Algorithms and Data Structures: ABCU Advising Assistance Program
 
